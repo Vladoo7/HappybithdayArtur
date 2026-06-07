@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #020b18;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  .card {
+    position: relative;
+    width: 620px;
+    min-height: 520px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #010d1f 0%, #031a36 40%, #041a2e 70%, #020c1c 100%);
+    border: 1px solid rgba(52, 180, 255, 0.25);
+    box-shadow: 0 0 60px rgba(0, 120, 255, 0.2), 0 0 120px rgba(0, 60, 180, 0.1), inset 0 0 80px rgba(0, 80, 200, 0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 40px 36px;
+    text-align: center;
+  }
+
+  /* Ambient glow top */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 200px;
+    background: radial-gradient(ellipse, rgba(0, 180, 255, 0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 300px; height: 150px;
+    background: radial-gradient(ellipse, rgba(80, 255, 180, 0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  canvas#stars {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content { position: relative; z-index: 2; width: 100%; }
+
+  .navi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 160, 255, 0.12);
+    border: 0.5px solid rgba(0, 200, 255, 0.35);
+    border-radius: 50px;
+    padding: 5px 16px;
+    margin-bottom: 22px;
+  }
+  .navi-badge span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(120, 220, 255, 0.85);
+  }
+  .navi-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #40e0ff;
+    box-shadow: 0 0 8px #40e0ff;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .photo-wrapper {
+    position: relative;
+    width: 130px; height: 130px;
+    margin: 0 auto 20px;
+  }
+  .photo-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(40, 200, 255, 0.5);
+    box-shadow: 0 0 20px rgba(40, 180, 255, 0.3), inset 0 0 10px rgba(40, 180, 255, 0.1);
+    animation: spin 12s linear infinite;
+  }
+  .photo-ring-2 {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 0.5px dashed rgba(40, 255, 180, 0.25);
+    animation: spin 20s linear infinite reverse;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .photo-inner {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(40, 180, 255, 0.4);
+    position: relative;
+    z-index: 1;
+  }
+  .photo-inner img {
+    width: 240%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+    display: block;
+  }
+  .biolum-dots {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 30% 30%, rgba(0, 220, 255, 0.15), transparent 60%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .greeting-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(120, 200, 255, 0.7);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 42px;
+    font-weight: 700;
+    background: linear-gradient(180deg, #a8e8ff 0%, #4cc8ff 40%, #1a8ecc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 4px;
+    line-height: 1.1;
+    margin-bottom: 6px;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px rgba(40, 180, 255, 0.4));
+  }
+
+  .age-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: rgba(160, 230, 255, 0.8);
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+
+  .divider {
+    width: 160px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(40, 200, 255, 0.5), transparent);
+    margin: 0 auto 22px;
+    position: relative;
+  }
+  .divider::after {
+    content: '✦';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 10px;
+    color: rgba(40, 200, 255, 0.7);
+    background: #031a36;
+    padding: 0 8px;
+  }
+
+  .message {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: rgba(200, 235, 255, 0.88);
+    max-width: 480px;
+    margin: 0 auto 22px;
+  }
+  .message em {
+    color: #60e0ff;
+    font-style: italic;
+  }
+
+  .military-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 200, 50, 0.08);
+    border: 0.5px solid rgba(255, 200, 50, 0.3);
+    border-radius: 12px;
+    padding: 10px 20px;
+    margin-bottom: 22px;
+  }
+  .military-badge .shield {
+    font-size: 20px;
+    filter: drop-shadow(0 0 6px rgba(255, 200, 50, 0.6));
+  }
+  .military-badge-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 210, 80, 0.9);
+  }
+
+  .footer-glow {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: rgba(80, 180, 255, 0.45);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* Floating particles */
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: float linear infinite;
+    z-index: 1;
+  }
+  @keyframes float {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 0.8; }
+    100% { transform: translateY(-400px) scale(0.5); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <canvas id="stars"></canvas>
+
+  <div class="content">
+    <div class="navi-badge">
+      <div class="navi-dot"></div>
+      <span>З Днем Народження</span>
+      <div class="navi-dot"></div>
+    </div>
+
+    <div class="photo-wrapper">
+      <div class="photo-ring-2"></div>
+      <div class="photo-ring"></div>
+      <div class="photo-inner">
+        <img src="/mnt/user-data/uploads/file_00000000c7b871fdb96b37f0fa8294b8.png" alt="Артур" />
+      </div>
+      <div class="biolum-dots"></div>
+    </div>
+
+    <div class="greeting-text">Герою нашого часу</div>
+
+    <div class="name">АРТУР</div>
+    <div class="age-line">34 оберти навколо Ейви</div>
+
+    <div class="divider"></div>
+
+    <p class="message">
+      Сьогодні твій день, <em>воїне</em>.<br>
+      Нехай Ейва охороняє тебе на кожному кроці,<br>
+      як лiс Пандори зберігає своїх.<br>
+      Ти — частина чогось більшого,<br>
+      і твоя сила — наша гордість.
+    </p>
+
+    <div class="military-badge">
+      <span class="shield">🛡️</span>
+      <span class="military-badge-text">Слава Україні · Слава ЗСУ</span>
+    </div>
+
+    <div class="footer-glow">Пандора чекає тебе вдома</div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+const card = canvas.parentElement;
+
+function resize() {
+  canvas.width = card.offsetWidth;
+  canvas.height = card.offsetHeight;
+}
+resize();
+
+const stars = Array.from({length: 120}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: Math.random() * 1.5 + 0.3,
+  alpha: Math.random(),
+  speed: Math.random() * 0.008 + 0.003,
+  phase: Math.random() * Math.PI * 2,
+  color: Math.random() > 0.7 ? '#40ffcc' : '#40c8ff'
+}));
+
+function drawStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    const a = 0.3 + 0.5 * Math.sin(t * s.speed + s.phase);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.color;
+    ctx.globalAlpha = a;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+
+let t = 0;
+function loop() {
+  t++;
+  drawStars(t);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
